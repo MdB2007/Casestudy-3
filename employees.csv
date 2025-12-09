@@ -1,0 +1,11 @@
+ID,first_name,last_name,email,Department,Status
+EMP001,Alice,Johnson,alice.johnson@innovatech.com,IT,Geen VM
+EMP002,Bob,Smith,bob.smith@innovatech.com,Development,Geen VM
+EMP003,Charlie,Brown,charlie.brown@innovatech.com,HR,Geen VM
+EMP004,Diana,Miller,diana.miller@innovatech.com,IT,Geen VM
+EMP005,Evan,Davis,evan.davis@innovatech.com,Support,Geen VM
+EMP006,Fiona,Wilson,fiona.wilson@innovatech.com,Sales,Geen VM
+EMP007,George,Anderson,george.anderson@innovatech.com,HR,Geen VM
+EMP008,Hannah,Martin,hannah.martin@innovatech.com,IT,Geen VM
+EMP009,Ian,Clark,ian.clark@innovatech.com,Support,Geen VM
+EMP010,Julia,Lopez,julia.lopez@innovatech.com,Sales,Geen VM

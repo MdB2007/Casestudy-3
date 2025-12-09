@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employees Dashboard</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body { background-color: #f0f2f5; }
+    .sort-label { font-weight: 500; }
+    .table-hover tbody tr:hover { background-color: #e9ecef; }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">HR Portal</a>
+    <div class="d-flex">
+      <a class="btn btn-light me-2" href="/new">Nieuwe medewerker</a>
+      <button class="btn btn-secondary" onclick="refreshTable()">Refresh</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+    <h2 class="mb-4">Medewerkers</h2>
+
+    <!-- SORTERING DROPDOWN -->
+    <div class="d-flex justify-content-end mb-3">
+        <div class="dropdown">
+            <button id="sortDropdownBtn" class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                Sorteren op
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-header sort-label">ID</span></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(0, true, 'asc', 'ID ↑')">Oplopend</a></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(0, true, 'desc', 'ID ↓')">Aflopend</a></li>
+
+                <li><hr class="dropdown-divider"></li>
+                <li><span class="dropdown-header sort-label">Naam</span></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(1, false, 'asc', 'Naam A → Z')">A → Z</a></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(1, false, 'desc', 'Naam Z → A')">Z → A</a></li>
+
+                <li><hr class="dropdown-divider"></li>
+                <li><span class="dropdown-header sort-label">Afdeling</span></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(3, false, 'asc', 'Afdeling A → Z')">A → Z</a></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(3, false, 'desc', 'Afdeling Z → A')">Z → A</a></li>
+
+                <li><hr class="dropdown-divider"></li>
+                <li><span class="dropdown-header sort-label">Status</span></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(4, false, 'asc', 'Status A → Z')">A → Z</a></li>
+                <li><a class="dropdown-item" href="#" onclick="sortFromDropdown(4, false, 'desc', 'Status Z → A')">Z → A</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TABEL -->
+    <table id="employeeTable" class="table table-striped table-hover shadow-sm bg-white rounded">
+        <thead class="table-primary">
+            <tr>
+                <th>ID</th>
+                <th>Naam</th>
+                <th>Email</th>
+                <th>Afdeling</th>
+                <th>Status</th>
+                <th>Acties</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% if employees %}
+            {% for e in employees %}
+            <tr>
+                <td>{{ e.ID }}</td>
+                <td>{{ e.first_name }} {{ e.last_name }}</td>
+                <td>{{ e.email }}</td>
+                <td>{{ e.Department }}</td>
+                <td>
+                    {{ e.Status }}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-success mb-1" onclick="confirmAction('provision', '{{ e.ID }}')">Provision VM</button>
+                    <button class="btn btn-sm btn-warning mb-1" onclick="confirmAction('deprovision', '{{ e.ID }}')">Stop VM</button>
+                    <button class="btn btn-sm btn-danger mb-1" onclick="confirmAction('delete', '{{ e.ID }}')">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="6" class="text-center">Geen medewerkers gevonden.</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="confirmModalLabel">Bevestiging</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Sluiten"></button>
+      </div>
+      <div class="modal-body" id="confirmModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+        <button type="button" class="btn btn-primary" id="confirmModalYesBtn">Ja</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ---------------------
+// Sorteer functies
+// ---------------------
+document.addEventListener("DOMContentLoaded", () => {
+    const savedSort = localStorage.getItem("sortOption");
+    if (savedSort) {
+        const { col, numeric, direction, label } = JSON.parse(savedSort);
+        applySort(col, numeric, direction, false);
+        document.getElementById("sortDropdownBtn").innerText = "Sorteren op: " + label;
+    }
+});
+
+function sortFromDropdown(colIndex, numeric, direction, label) {
+    applySort(colIndex, numeric, direction, true, label);
+}
+
+function applySort(colIndex, numeric, direction, save = false, label = null) {
+    const table = document.getElementById("employeeTable");
+    const tbody = table.querySelector("tbody");
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+
+    const sorted = rows.sort((a, b) => {
+        let x = a.children[colIndex].innerText.trim();
+        let y = b.children[colIndex].innerText.trim();
+        if (numeric) { x = parseInt(x.replace(/[^\d]/g, "")) || 0; y = parseInt(y.replace(/[^\d]/g, "")) || 0; }
+        else { x = x.toLowerCase(); y = y.toLowerCase(); }
+        return direction === "asc" ? (x > y ? 1 : -1) : (x < y ? 1 : -1);
+    });
+    sorted.forEach(row => tbody.appendChild(row));
+
+    if (save) {
+        localStorage.setItem("sortOption", JSON.stringify({ col: colIndex, numeric, direction, label }));
+        document.getElementById("sortDropdownBtn").innerText = "Sorteren op: " + label;
+    }
+}
+
+function refreshTable() { location.reload(); }
+
+// ---------------------
+// Confirmation modal
+// ---------------------
+function confirmAction(action, empId) {
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    const body = document.getElementById('confirmModalBody');
+    const yesBtn = document.getElementById('confirmModalYesBtn');
+
+    let actionText = action === "provision" ? "VM provisionen"
+                    : action === "deprovision" ? "VM stopzetten"
+                    : "medewerker verwijderen";
+
+    body.innerText = `Weet je zeker dat je medewerker ${empId} wilt ${actionText}?`;
+
+    yesBtn.onclick = () => {
+        fetch(`/${action}/${empId}`, { method: "POST" })
+            .then(resp => {
+                if (resp.ok) location.reload();
+                else resp.json().then(data => alert(data.message || "Fout bij uitvoeren"));
+            })
+            .catch(err => alert("Fout: " + err));
+        modal.hide();
+    };
+
+    modal.show();
+}
+</script>
+
+</body>
+</html>

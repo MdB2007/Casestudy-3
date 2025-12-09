@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY backend.py /app/
+COPY requirements.txt /app/
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+EXPOSE 5001
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s CMD curl -f http://127.0.0.1:5001/healthz || exit 1
+
+CMD ["python", "backend.py"]

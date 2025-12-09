@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hr-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hr-backend
+  template:
+    metadata:
+      labels:
+        app: hr-backend
+    spec:
+      serviceAccountName: hr-backend-sa
+      nodeSelector:
+        role: backend        
+      containers:
+        - name: backend
+          image: 427521931239.dkr.ecr.eu-central-1.amazonaws.com/hr-backend:latest
+          ports:
+            - containerPort: 5001
+          env:
+            - name: DYNAMODB_TABLE
+              value: "EmployeeTable"
+            - name: SES_SENDER
+              value: "562196@student.fontys.nl"
+            - name: AWS_REGION
+              value: "eu-central-1"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5001
+            initialDelaySeconds: 20
+            periodSeconds: 20

@@ -1,0 +1,9 @@
+.DS_Store 
+.terraform/
+.terraform.lock.hcl
+*.ovpn
+*.pem
+*.tfstate
+*.tfstate.*
+*tfvars
+lambda/lambda.zip
