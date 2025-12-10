@@ -18,7 +18,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
-  "id": 2,
+  "id": 1,
   "links": [],
   "panels": [
     {
@@ -1136,7 +1136,7 @@
           "attributeName": "InstanceId",
           "ec2Filters": {
             "tag:Use": [
-              "Grafana"
+              "OpenVPN"
             ]
           },
           "queryType": "ec2InstanceAttributes",
@@ -1156,6 +1156,6 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "HR Portal Operations Dashboard",
-  "uid": "adt8mf",
-  "version": 5
+  "uid": "bdp3mf",
+  "version": 1
 }
